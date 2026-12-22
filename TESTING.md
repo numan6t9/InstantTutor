@@ -1,0 +1,20 @@
+# Verification record · 22 December 2026
+
+| Check | Observed result |
+|---|---|
+| Local PostgreSQL 16.2 migrations | Fresh development and test databases upgraded through 002 |
+| Pytest with PostgreSQL | 7 passed in 8.99 s on the last full run. One Starlette warning about the httpx test client |
+| Finance | Concurrent competing reservations and withdrawals, duplicate reference, duplicate approvals, payout replay, 30/15/85 calculation, short-session refund, repeated dispute freeze and release, rejected withdrawal |
+| Identity and access | Email link replay, first-login rotation, old password invalidation, account suspension, private document denial, unapproved tutor exclusion, unauthorized brand write, invalid image and expired session |
+| Marketplace | Search, availability, direct booking, interest selection, duplicate interest, review, manual receipt and dispute transitions |
+| Worker | Expiration and simulated delivery failure with retry scheduling |
+| Chromium | 1366 and 390 px width checks, search, registration, verification, login, reload, logout, admin route. Screenshots inspected. Passed after switching from network-idle to a visible content check |
+| Build | Next.js optimized webpack build and TypeScript passed using the compiler API. Ruff E9 and F passed |
+| Restore | Local custom-format pg_dump of synthetic test DB restored into isolated PostgreSQL. Initial restore returned three users. Cloud recovery remains untested |
+| Cloud | Revision 002, 29 tables/views including version metadata, zero users, anonymous and authenticated schema usage denied, app ledger update denied. Supabase security advisor returned no lints |
+
+### Repeat
+
+Use a dedicated disposable test database ending in _test. The integration fixtures truncate its application records. In backend, install requirements and run alembic upgrade head then pytest -q. For browser checks install Playwright and its Chromium headless shell. Run python browser_check.py against an empty local marketplace with both services running. It creates a synthetic account. Run pnpm build and pnpm check in frontend. Run python export_docs.py against a migrated database to regenerate API and schema references.
+
+The API test uses a controlled database time adjustment to start a future session. No live money, video attendance, SMTP receipt, cloud storage, production traffic or independent audit was simulated as a success. Remaining tests include all browser role journeys, accessibility, load, SMTP delivery, network disruption, hosted rollback, cloud storage permissions and full CI.

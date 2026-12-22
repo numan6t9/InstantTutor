@@ -1,0 +1,53 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ephemeral
+          POSTGRES_DB: instant_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 4s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ephemeral@localhost/instant_test
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: pip install -r backend/requirements.txt ruff playwright pip-audit
+      - run: ruff check --select E9,F backend
+      - run: cd backend && alembic upgrade head && pytest -q
+      - run: npm install -g pnpm@11.25.0
+      - run: cd frontend && pnpm install --frozen-lockfile && pnpm build && pnpm check
+      - run: |
+          playwright install --with-deps chromium --only-shell
+          (cd backend && uvicorn main:app) &
+          (cd frontend && pnpm start) &
+          curl --retry 15 --retry-connrefused --retry-delay 2 --fail http://localhost:3000/api/v1/ready
+          python backend/browser_check.py
+      - run: pip-audit -r backend/requirements.txt
+      - run: cd frontend && pnpm audit --prod --audit-level high
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  staging:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STAGING_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger configured staging services
+        env:
+          API: ${{ secrets.API_DEPLOY_HOOK }}
+          WEB: ${{ secrets.WEB_DEPLOY_HOOK }}
+          WORKER: ${{ secrets.WORKER_DEPLOY_HOOK }}
+        run: |
+          for hook in "$API" "$WORKER" "$WEB"; do curl --fail --silent --show-error -X POST "$hook"; done
