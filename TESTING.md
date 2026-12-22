@@ -21,3 +21,7 @@ The API test uses a controlled database time adjustment to start a future sessio
 The initial GitHub Actions browser check incorrectly assumed an empty directory after database fixtures ran. The updated test accepts both populated and empty initial results, then checks a specific search. The combined static export and FastAPI build passed the Chromium flow locally with a populated test database.
 
 The second GitHub run passed Chromium and flagged Pillow 13.0.0 in pip-audit. The upload pipeline now uses explicit libvips raster decoders, dimensions and byte limits, and metadata-free WebP output. Six local tests exercise the three formats, malformed content and size limits. The local production frontend dependency audit returned no known vulnerabilities.
+
+## Final verification for application commit 6663651
+
+[GitHub Actions](https://github.com/numan6t9/InstantTutor/actions/runs/51095222165) passed migrations, Pytest, Ruff, frontend checks, browser smoke tests, pip-audit, pnpm audit and Gitleaks. The separate staging job was skipped. A local three-role Chromium check against the combined export and an isolated test database verified booking, synthetic receipt submission, wallet display, administrator receipt approval and the reconciliation screen. A revision 002 restore matched three users, one booking, two file records, seven notifications and the zero net available plus reserved balance of the source fixture. This check covered metadata only for uploaded files.
