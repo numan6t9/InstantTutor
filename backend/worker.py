@@ -89,7 +89,7 @@ if __name__ == "__main__":
         try:
             with engine.begin() as c:
                 tick(c)
-            if os.getenv("SMTP_HOST"):
+            if os.getenv("SMTP_HOST") or os.getenv("RESEND_API_KEY"):
                 for _ in range(30):
                     with engine.begin() as c:
                         if not deliver(c):

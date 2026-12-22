@@ -264,7 +264,9 @@ function Site() {
     const change = () => {
       R(
         location.hash.slice(1) ||
-          (location.pathname === "/admin" ? "Admin" : "home"),
+          (location.pathname.replace(/\/$/, "") === "/admin"
+            ? "Admin"
+            : "home"),
       );
       M(false);
       D(null);
@@ -715,7 +717,7 @@ function Site() {
                 { ...data, token: id },
                 ["register", "forgot"].includes(page)
                   ? undefined
-                  : location.pathname === "/admin"
+                  : location.pathname.replace(/\/$/, "") === "/admin"
                     ? "Admin"
                     : "Student",
               );

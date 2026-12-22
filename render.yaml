@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: instanttutor-staging
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.staging
+    healthCheckPath: /api/v1/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ENV
+        value: staging
+      - key: DATABASE_URL
+        sync: false

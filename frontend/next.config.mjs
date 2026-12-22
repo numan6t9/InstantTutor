@@ -1,4 +1,4 @@
-export default {
+const standard = {
   experimental: { useTypeScriptCli: false },
   devIndicators: false,
   async rewrites() {
@@ -23,3 +23,13 @@ export default {
     ];
   },
 };
+
+export default process.env.STATIC_STAGING === "1"
+  ? {
+      output: "export",
+      trailingSlash: true,
+      images: { unoptimized: true },
+      distDir: "static-build",
+      experimental: standard.experimental,
+    }
+  : standard;

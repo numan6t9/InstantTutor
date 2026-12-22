@@ -8,3 +8,5 @@ __pycache__
 .ruff_cache
 storage/
 *.dump
+frontend/out/
+frontend/static-build/

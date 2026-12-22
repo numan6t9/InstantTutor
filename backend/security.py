@@ -15,9 +15,11 @@ from db import audit, engine, insert, need, notify, now, one, run, update
 
 router = APIRouter()
 ph = PasswordHasher()
-origin = os.getenv("ORIGIN", "http://localhost:3000")
+origin = (
+    os.getenv("ORIGIN") or os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:3000"
+)
 remote = os.getenv("ENV", "local") != "local"
-if not remote and origin not in ("http://localhost:3000", "http://127.0.0.1:3000"):
+if not remote and origin not in ("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3100"):
     raise RuntimeError("Local email links require loopback origin")
 if remote and not origin.startswith("https://"):
     raise RuntimeError("HTTPS required")
@@ -82,6 +84,22 @@ def get_tutor(c, i):
 
 
 def send(email, subject, body):
+    if os.getenv("RESEND_API_KEY"):
+        import httpx
+
+        response = httpx.post(
+            "https://api.resend.com/emails",
+            headers={"Authorization": "Bearer " + os.environ["RESEND_API_KEY"]},
+            json={
+                "from": os.environ["MAIL_FROM"],
+                "to": [email],
+                "subject": subject,
+                "text": body,
+            },
+            timeout=10,
+        )
+        response.raise_for_status()
+        return
     msg = EmailMessage()
     msg["From"] = os.environ["MAIL_FROM"]
     msg["To"] = email
@@ -95,6 +113,15 @@ def send(email, subject, body):
 
 
 def issue(c, u, purpose, bg):
+    need(
+        not remote
+        or (
+            os.getenv("MAIL_FROM")
+            and (os.getenv("SMTP_HOST") or os.getenv("RESEND_API_KEY"))
+        ),
+        "Email delivery is not configured",
+        503,
+    )
     token = secrets.token_urlsafe(32)
     run(c, "delete from tokens where owner=:i and purpose=:p", i=u["id"], p=purpose)
     insert(
@@ -106,7 +133,7 @@ def issue(c, u, purpose, bg):
         expires=now() + timedelta(minutes=30),
     )
     link = f"{origin}/#{purpose}={token}"
-    if not remote and not os.getenv("SMTP_HOST"):
+    if not remote and not (os.getenv("SMTP_HOST") or os.getenv("RESEND_API_KEY")):
         return {"localLink": link}
     name = one(c, "select data from branding_versions order by id desc limit 1")[
         "data"
@@ -197,7 +224,7 @@ def logout(request: Request, response: Response, c=DB):
 @router.post("/forgot")
 def forgot(d: Credentials, bg: BackgroundTasks, c=DB):
     u = one(c, "select * from users where email=:e and not disabled", e=d.email.lower())
-    if u and u["admin"] and not os.getenv("SMTP_HOST"):
+    if u and u["admin"] and not (os.getenv("SMTP_HOST") or os.getenv("RESEND_API_KEY")):
         return {"ok": True}
     return (
         issue(c, u, "reset" if u["verified"] else "verify", bg) if u else {"ok": True}

@@ -1,3 +1,4 @@
+import os
 from collections import defaultdict, deque
 from time import monotonic
 from uuid import UUID
@@ -227,3 +228,11 @@ def mobile(d: Mobile, c=DB, u=User):
     update(c, "users", u["id"], phone=d.phone)
     audit(c, u["id"], "Mobile changed", u["id"])
     return {"ok": True}
+
+
+if os.getenv("STATIC_DIR"):
+    from fastapi.staticfiles import StaticFiles
+
+    app.mount(
+        "/", StaticFiles(directory=os.environ["STATIC_DIR"], html=True), name="web"
+    )
