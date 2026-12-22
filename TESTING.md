@@ -3,7 +3,7 @@
 | Check | Observed result |
 |---|---|
 | Local PostgreSQL 16.2 migrations | Fresh development and test databases upgraded through 002 |
-| Pytest with PostgreSQL | 7 passed in 8.99 s on the last full run. One Starlette warning about the httpx test client |
+| Pytest with PostgreSQL | 13 passed in 8.74 s on the last full run. One Starlette warning about the httpx test client |
 | Finance | Concurrent competing reservations and withdrawals, duplicate reference, duplicate approvals, payout replay, 30/15/85 calculation, short-session refund, repeated dispute freeze and release, rejected withdrawal |
 | Identity and access | Email link replay, first-login rotation, old password invalidation, account suspension, private document denial, unapproved tutor exclusion, unauthorized brand write, invalid image and expired session |
 | Marketplace | Search, availability, direct booking, interest selection, duplicate interest, review, manual receipt and dispute transitions |
@@ -19,3 +19,5 @@ Use a dedicated disposable test database ending in _test. The integration fixtur
 
 The API test uses a controlled database time adjustment to start a future session. No live money, video attendance, SMTP receipt, cloud storage, production traffic or independent audit was simulated as a success. Remaining tests include all browser role journeys, accessibility, load, SMTP delivery, network disruption, hosted rollback, cloud storage permissions and full CI.
 The initial GitHub Actions browser check incorrectly assumed an empty directory after database fixtures ran. The updated test accepts both populated and empty initial results, then checks a specific search. The combined static export and FastAPI build passed the Chromium flow locally with a populated test database.
+
+The second GitHub run passed Chromium and flagged Pillow 13.0.0 in pip-audit. The upload pipeline now uses explicit libvips raster decoders, dimensions and byte limits, and metadata-free WebP output. Six local tests exercise the three formats, malformed content and size limits. The local production frontend dependency audit returned no known vulnerabilities.

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-origin = os.getenv("ORIGIN","http://localhost:3000")
+origin = os.getenv("ORIGIN", "http://localhost:3000")
 out = Path(os.getenv("SCREEN_DIR", "/tmp"))
 with sync_playwright() as w:
     browser = w.chromium.launch()

@@ -8,7 +8,7 @@ Next.js and FastAPI with PostgreSQL persistence, registration, role checks, admi
 
 ## Tested
 
-Seven PostgreSQL tests, a Chromium journey, TypeScript, optimized build, selected lint checks and a local database restoration passed. See TESTING.md for scope and warnings. No independent verification.
+Seven PostgreSQL tests, six image tests, a Chromium journey, TypeScript, optimized build, selected lint checks and a local database restoration passed. See TESTING.md for scope and warnings. No independent verification.
 
 ## Infrastructure
 

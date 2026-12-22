@@ -19,7 +19,11 @@ origin = (
     os.getenv("ORIGIN") or os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:3000"
 )
 remote = os.getenv("ENV", "local") != "local"
-if not remote and origin not in ("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3100"):
+if not remote and origin not in (
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3100",
+):
     raise RuntimeError("Local email links require loopback origin")
 if remote and not origin.startswith("https://"):
     raise RuntimeError("HTTPS required")

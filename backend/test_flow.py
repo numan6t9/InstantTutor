@@ -1,4 +1,3 @@
-import io
 import secrets
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -6,7 +5,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+import pyvips
 
 from db import engine, insert, now, one, run
 from finance import fee, pct
@@ -33,9 +32,8 @@ def dash(c):
 
 
 def image(c, kind):
-    b = io.BytesIO()
-    Image.new("RGB", (10, 10)).save(b, "PNG")
-    r = c.post("/api/v1/files/" + kind, files={"file": ("a.png", b.getvalue())})
+    b = pyvips.Image.black(10, 10).pngsave_buffer()
+    r = c.post("/api/v1/files/" + kind, files={"file": ("a.png", b)})
     assert r.status_code == 200, r.text
     return r.json()
 

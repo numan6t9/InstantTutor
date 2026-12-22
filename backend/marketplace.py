@@ -1,11 +1,10 @@
-import io
 import os
 import uuid
 from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Response, UploadFile
-from PIL import Image
+from images import normalize
 from pydantic import AwareDatetime, BaseModel, Field
 
 from db import audit, dump, get, insert, need, notify, now, one, rows, run, update
@@ -40,18 +39,9 @@ def upload(
     c=DB,
 ):
     need(kind != "brand" or u["admin"])
-    raw = file.file.read(5000001)
-    need(len(raw) <= 5000000, "Maximum file size is 5 MB", 413)
-    try:
-        im = Image.open(io.BytesIO(raw), formats=["JPEG", "PNG", "WEBP"])
-        need(im.width * im.height <= 12000000, "Image too large", 413)
-        im.thumbnail((1800, 1800))
-        out = io.BytesIO()
-        im.convert("RGBA").save(out, "WEBP", quality=89)
-    except Exception:
-        need(False, "Choose a valid JPG, PNG or WebP image", 422)
+    out = normalize(file.file.read(5000001))
     key = uuid.uuid4()
-    storage(key, out.getvalue())
+    storage(key, out)
     insert(c, "files", id=key, kind=kind, owner=u["id"])
     return str(key)
 
